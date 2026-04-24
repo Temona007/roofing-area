@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoofArea — Pitch-corrected roofing calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-gradient" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>RoofArea</h1>
+        <p class="tagline">Plan area × pitch factor = surface area</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card card--hero" id="quick-calc">
+      <h2>Quick estimate</h2>
+      <p class="hint">Enter footprint dimensions and pitch (rise per 12″ horizontal run).</p>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Length (ft)</span>
+          <input type="number" id="q-length" min="0" step="0.01" placeholder="40" inputmode="decimal" />
+        </label>
+        <label class="field">
+          <span>Width (ft)</span>
+          <input type="number" id="q-width" min="0" step="0.01" placeholder="30" inputmode="decimal" />
+        </label>
+        <label class="field field--full">
+          <span>Pitch — rise per 12″ run (e.g. 6 for 6:12)</span>
+          <div class="pitch-row">
+            <input type="number" id="q-rise" min="0" max="24" step="0.5" placeholder="6" inputmode="decimal" />
+            <span class="pitch-suffix">: 12</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="q-calculate">Calculate</button>
+      </div>
+
+      <output class="result-panel" id="q-result" for="q-length q-width q-rise" aria-live="polite"></output>
+    </section>
+
+    <section class="card card--sections">
+      <div class="section-head">
+        <div>
+          <h2>Roof sections</h2>
+          <p class="hint">Add each flat plan projection; the app applies the pitch factor per section.</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn btn--ghost" id="btn-demo" title="Load sample sections">Load demo</button>
+          <button type="button" class="btn btn--secondary" id="btn-add-row">Add section</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="sections-table">
+          <thead>
+            <tr>
+              <th scope="col">Label</th>
+              <th scope="col">Plan area (sq ft)</th>
+              <th scope="col">Pitch (rise : 12)</th>
+              <th scope="col" class="num">Surface (sq ft)</th>
+              <th scope="col" class="actions-col"></th>
+            </tr>
+          </thead>
+          <tbody id="sections-body"></tbody>
+        </table>
+      </div>
+
+      <div class="totals" id="totals-panel">
+        <div class="total-chip">
+          <span class="total-label">Total plan</span>
+          <strong class="total-value" id="total-plan">0</strong>
+          <span class="unit">sq ft</span>
+        </div>
+        <div class="total-chip total-chip--accent">
+          <span class="total-label">Total roof surface</span>
+          <strong class="total-value" id="total-surface">0</strong>
+          <span class="unit">sq ft</span>
+        </div>
+        <div class="total-chip">
+          <span class="total-label">Shingle bundles</span>
+          <strong class="total-value" id="total-bundles">0</strong>
+          <span class="unit">~3 / 100 sq ft</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card card--info">
+      <h3>How it works</h3>
+      <p>For each section, surface area equals plan (footprint) area multiplied by a <strong>slope factor</strong>:</p>
+      <p class="formula">√(1 + (rise ÷ 12)²)</p>
+      <p class="hint">This matches a constant pitch over that plan projection (common for sheds and as a planning estimate). Complex hips and valleys need field measurements.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>MVP — no data is sent anywhere; calculations run in your browser.</p>
+  </footer>
+
+  <template id="row-template">
+    <tr class="section-row">
+      <td><input type="text" class="cell-input cell-label" maxlength="48" placeholder="Section name" /></td>
+      <td><input type="number" class="cell-input cell-area" min="0" step="0.01" placeholder="0" inputmode="decimal" /></td>
+      <td>
+        <div class="pitch-cell">
+          <input type="number" class="cell-input cell-rise" min="0" max="24" step="0.5" placeholder="6" inputmode="decimal" />
+          <span class="pitch-suffix">: 12</span>
+        </div>
+      </td>
+      <td class="num cell-surface">—</td>
+      <td class="actions-col"><button type="button" class="icon-btn remove-row" title="Remove section" aria-label="Remove section">×</button></td>
+    </tr>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
